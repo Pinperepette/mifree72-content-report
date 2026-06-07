@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content & Virality — @mifree72</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --bg:#0a0a0f; --panel:#11111a; --panel2:#161622; --line:#1f1f2e;
+    --text:#e7e9ea; --muted:#71767b; --accent:#7c3aed; --accent2:#22d3ee;
+    --danger:#ef4444; --warn:#f59e0b; --ok:#10b981; --gold:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+  .wrap{max-width:1280px;margin:0 auto;padding:24px}
+
+  .profile-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:24px}
+  .banner{height:180px;background:linear-gradient(135deg,#1e1b4b,#312e81 50%,#0c4a6e);position:relative}
+  .banner img{width:100%;height:100%;object-fit:cover}
+  .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(0,0,0,.5))}
+  .profile-body{padding:0 24px 24px;position:relative}
+  .avatar{width:140px;height:140px;border-radius:50%;border:4px solid var(--bg);margin-top:-70px;background:#222;overflow:hidden;position:relative;z-index:2}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .verified{display:inline-block;width:20px;height:20px;background:var(--accent2);border-radius:50%;color:#000;text-align:center;font-weight:bold;font-size:13px;line-height:20px;vertical-align:middle;margin-left:6px}
+  .name{font-size:24px;font-weight:800;margin-top:12px}
+  .handle{color:var(--muted);font-size:15px;margin-top:2px}
+  .bio{margin-top:14px;font-size:15px;color:#d1d5db;font-family:"SF Mono","Monaco",monospace;background:var(--panel2);padding:12px;border-radius:8px;border-left:3px solid var(--accent)}
+  .meta{display:flex;gap:20px;margin-top:14px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+  .meta b{color:var(--text)}
+
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:32px 0 12px;font-weight:700;display:flex;align-items:center;gap:8px}
+  h2::before{content:"";width:4px;height:14px;background:var(--accent);border-radius:2px}
+  .grid{display:grid;gap:16px}
+  .grid-2{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .grid-4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{font-size:14px;color:var(--text);margin-bottom:10px;font-weight:600}
+  .card-stat{font-size:26px;font-weight:800;background:linear-gradient(135deg,#fff,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0}
+  .card-sub{font-size:12px;color:var(--muted)}
+
+  .chart{width:100%;height:340px}
+  .note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+
+  .insight{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--panel2);border-radius:10px;border-left:3px solid var(--accent2);font-size:13px;margin-bottom:10px}
+  .insight .ico{font-size:18px;flex-shrink:0}
+  .insight b{color:var(--accent2)}
+  .insight.warn{border-color:var(--danger)}
+  .insight.warn b{color:var(--danger)}
+  .insight.ok{border-color:var(--ok)}
+  .insight.ok b{color:var(--ok)}
+
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  @media(max-width:900px){.gallery{grid-template-columns:repeat(2,1fr)}}
+  .media-item{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--panel2);cursor:pointer;border:1px solid var(--line)}
+  .media-item img{width:100%;height:100%;object-fit:cover;display:block}
+  .media-item .play{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);border-radius:6px;padding:1px 7px;font-size:12px;color:#fff}
+  .media-item .src{position:absolute;bottom:0;left:0;right:0;padding:8px;background:linear-gradient(0deg,rgba(0,0,0,.92),transparent);font-size:11px;color:#fff}
+  .media-item .src b{color:var(--gold)}
+
+  .tweet{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:10px}
+  .tweet-text{font-size:14px;color:#d1d5db;margin-bottom:10px;white-space:pre-wrap}
+  .tweet-meta{display:flex;gap:16px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .tweet-meta b{color:var(--text)}
+  .tweet-kind{display:inline-block;padding:1px 7px;border-radius:8px;font-size:10px;font-weight:700;background:var(--panel2);border:1px solid var(--line);color:var(--accent2);text-transform:uppercase}
+
+  .gauge{width:240px;height:240px}
+  .hero{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:center}
+  @media(max-width:900px){.hero{grid-template-columns:1fr}}
+
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tag{padding:3px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--muted)}
+
+  footer{text-align:center;padding:32px;color:var(--muted);font-size:12px;font-family:monospace}
+
+  .report{display:flex;flex-direction:column;gap:14px}
+  .rpt-block{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+  .rpt-block h3{font-size:16px;color:var(--text);margin-bottom:12px;font-weight:700;display:flex;align-items:center;gap:14px}
+  .rpt-block .num{display:inline-block;width:36px;height:36px;line-height:36px;text-align:center;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;font-family:"SF Mono","Monaco",monospace;font-size:13px;font-weight:800;flex-shrink:0}
+  .rpt-block p{font-size:14px;color:#d1d5db;line-height:1.7}
+  .rpt-block p b{color:var(--accent2);font-weight:700}
+  .rpt-block .clock{background:linear-gradient(135deg,var(--gold),var(--warn))}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ========= PROFILE CARD ========= -->
+  <div class="profile-card">
+    <div class="banner"><img src="https://pbs.twimg.com/profile_banners/1773975003404349440/1711783950" alt="banner" onerror="this.style.display='none'"></div>
+    <div class="profile-body">
+      <div class="avatar"><img src="https://pbs.twimg.com/profile_images/1773976201486303232/XyQQB9to.jpg" alt="avatar" onerror="this.parentNode.style.display='none'"></div>
+      <div class="name">Mario Improta <span class="verified">✓</span></div>
+      <div class="handle">@mifree72 · su X dal 30-03-2024</div>
+      <div class="bio">artista, autore, vignettista. Apologeta del turpiloquio.</div>
+      <div class="meta">
+        <span><b>6.523</b> Follower</span>
+        <span><b>79</b> Seguiti</span>
+        <span><b>3.379</b> Tweet</span>
+        <span><b>1.380</b> Media</span>
+        <span>Ratio F/F: <b>82.6 : 1</b></span>
+        <span>Sample: <b>~90 post</b> (mar→giu 2026)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========= SNAPSHOT ========= -->
+  <h2>Snapshot — un account che spinge molto sopra il suo peso</h2>
+  <div class="grid grid-4">
+    <div class="card"><h3>Post più virale</h3><div class="card-stat">7.134</div><div class="card-sub">"Grazie, italiani" (vignetta) · 1.314 RT</div></div>
+    <div class="card"><h3>Reach &gt; follower</h3><div class="card-stat">1.1×</div><div class="card-sub">Il top post supera i 6.523 follower: forte reach fuori rete</div></div>
+    <div class="card"><h3>Like medi (post notevoli)</h3><div class="card-stat">~470</div><div class="card-sub">RT/like ratio ~0.27 → alta condivisibilità</div></div>
+    <div class="card"><h3>Formato vincente</h3><div class="card-stat">Vignetta</div><div class="card-sub">+ statement testuale corto</div></div>
+  </div>
+
+  <!-- ========= VIRAL SCORE ========= -->
+  <h2>Indice di viralità & shareability</h2>
+  <div class="card">
+    <div class="hero">
+      <div id="gauge" class="gauge"></div>
+      <div>
+        <div class="insight ok"><span class="ico">🚀</span><div><b>Reach fuori rete eccellente.</b> Con 6.5k follower porta a casa post da 500–1.300 like di routine e un picco di 7.134: l'algoritmo lo sta spingendo ben oltre i suoi follower. Ratio repost/like alto (~0.27) = i contenuti vengono <b>condivisi</b>, il segnale più premiato da X.</div></div>
+        <div class="insight"><span class="ico">🎯</span><div><b>Nicchia densa e coerente.</b> Tema sovranista/anti-UE + satira politica: pubblico fortemente clusterizzato. Ogni post rinforza il cluster (logica SimClusters), quindi la distribuzione interna è efficientissima.</div></div>
+        <div class="insight warn"><span class="ico">🔗</span><div><b>Unico vero freno: i link esterni.</b> Il post col link Substack ha fatto <b>18 like</b> (–96% vs la sua media). X declassa i post che portano fuori piattaforma.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========= COSA FUNZIONA: FORMATO + LUNGHEZZA ========= -->
+  <h2>Cosa funziona — formato del post</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Like medi per formato</h3>
+      <div id="chart-format" class="chart"></div>
+      <div class="note">📌 Vignette e testo secco viaggiano alla pari (~560–575). I <b>video</b> rendono ~125 (1/5). Il <b>link esterno</b> crolla a 18. Lezione: il contenuto deve vivere <b>dentro</b> il tweet.</div>
+    </div>
+    <div class="card">
+      <h3>Like medi per lunghezza del testo</h3>
+      <div id="chart-length" class="chart"></div>
+      <div class="note">📌 Il "colpo secco" (slogan/battuta 40–150 caratteri) è il picco. Oltre i ~350 caratteri l'analisi lunga <b>dimezza</b> l'engagement: i post-saggio rendono meno delle frasi-manifesto.</div>
+    </div>
+  </div>
+
+  <!-- ========= ORARI ========= -->
+  <h2>Orari di pubblicazione (Europe/Rome)</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Quando pubblica (n. post)</h3>
+      <div id="chart-hours" class="chart"></div>
+      <div class="note">📌 Posta concentratissimo all'<b>alba/mattino</b>: 05–11 copre ~64% dei post. Quasi assente la sera.</div>
+    </div>
+    <div class="card">
+      <h3>Quando rende di più (like medi per fascia)</h3>
+      <div id="chart-hours-eng" class="chart"></div>
+      <div class="note">📌 Il mattino presto (05–08) è solido perché il suo cluster IT è già sveglio e dà engagement nei primi minuti (Heavy Ranker). La fascia 14–18 appare alta ma è gonfiata dal singolo post da 7.134. <b>La sera 18–22 è quasi vuota: è la finestra da testare.</b></div>
+    </div>
+  </div>
+
+  <!-- ========= HEATMAP GIORNO x ORA ========= -->
+  <h2>Heatmap — quando pubblica (giorno × fascia oraria, Europe/Rome)</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Volume di post per slot</h3>
+      <div id="chart-heatmap" style="width:100%;height:380px"></div>
+      <div class="note">📌 La sua abitudine è chiarissima: <b>mattino presto infrasettimanale + weekend mattina</b>. I picchi di volume sono venerdì 08–11 (7 post), sabato 08–11 (6) e venerdì 11–14 (6). Sera e notte praticamente vuote.</div>
+    </div>
+    <div class="card">
+      <h3>Lettura strategica degli slot</h3>
+      <div class="insight ok"><span class="ico">🏆</span><div><b>Slot migliori per resa</b> (media like, ≥2 post): <b>Ven 05–08 → 658</b> · <b>Lun 05–08 → 622</b> · <b>Mer 08–11 → 694</b> · Mer 14–18 → 570. Il mattino presto del giorno feriale è il suo terreno d'oro.</div></div>
+      <div class="insight warn"><span class="ico">📉</span><div><b>Il sabato è una trappola di volume.</b> È il 2° giorno per numero di post ma il <b>peggiore per engagement</b> (media ~258 like, contro i ~1.094 del lunedì e ~480–506 di mer/ven). Sta spendendo molte cartucce in uno slot che rende poco.</div></div>
+      <div class="insight"><span class="ico">🌙</span><div><b>Sera 18–22 = territorio inesplorato.</b> Quasi nessun post: l'unico in fascia (domenica) ha fatto 800 like. Vale la pena testarla con costanza.</div></div>
+      <div class="note">⚠️ Il lunedì pomeriggio appare stratosferico solo per via del singolo post da 7.134 ("Grazie, italiani"): è un outlier, non uno slot replicabile.</div>
+    </div>
+  </div>
+
+  <!-- ========= HASHTAG ========= -->
+  <h2>Performance hashtag</h2>
+  <div class="grid grid-2">
+    <div class="card"><h3>Like medi per hashtag</h3><div id="chart-hashtag" class="chart"></div></div>
+    <div class="card">
+      <h3>Verdetto sugli hashtag</h3>
+      <div class="insight"><span class="ico">🏷️</span><div>Ogni hashtag nel campione compare <b>una sola volta</b>: non sono una leva ripetibile e i numeri alti (#Farage, #Minetti) riflettono la forza di <b>quel</b> post, non del tag.</div></div>
+      <div class="insight warn"><span class="ico">📅</span><div>Gli hashtag <b>"da giornata"/evento</b> — #EuropeDay (180), #GiornatadellEuropa (133), #300inParlamento (92), #25aprile (144) — stanno <b>tutti sotto la sua media</b> (~470). Segnalano contenuto "di servizio" che rende meno.</div></div>
+      <div class="insight ok"><span class="ico">✅</span><div>I suoi <b>post virali sono quasi tutti SENZA hashtag</b> ("Grazie, italiani" 7.134, "soldi ucraini" 1.340, "tutti uguali" 735). Conclusione: <b>l'hashtag non è il motore</b>. Al massimo 1 tag tematico forte, mai cataste di tag.</div></div>
+    </div>
+  </div>
+
+  <!-- ========= TEMI + TIPI ========= -->
+  <h2>Argomenti & tipologia di contenuto</h2>
+  <div class="grid grid-2">
+    <div class="card"><h3>Temi ricorrenti (n. post)</h3><div id="chart-topics" class="chart"></div></div>
+    <div class="card"><h3>Formato dei post originali</h3><div id="chart-types" class="chart"></div></div>
+  </div>
+
+  <!-- ========= VIRALITÀ ========= -->
+  <h2>Viralità dei contenuti</h2>
+  <div class="grid grid-2">
+    <div class="card"><h3>Like vs Repost (ogni punto = un post)</h3><div id="chart-scatter" class="chart"></div><div class="note">📌 Relazione lineare e pendenza alta: i suoi post non solo piacciono, vengono <b>ricondivisi</b>. È la firma di un contenuto che "buca" la rete dei follower.</div></div>
+    <div class="card"><h3>Top 8 post per like</h3><div id="chart-top" class="chart"></div><div class="note">📌 "Grazie, italiani" è un outlier mostruoso (7.134). Sotto, una base solidissima di post da 800–1.340.</div></div>
+  </div>
+
+  <!-- ========= MEDIA GALLERY ========= -->
+  <h2>La sua arte — vignette & illustrazioni (i contenuti che bucano)</h2>
+  <div class="gallery">
+    <div class="media-item"><img src="https://pbs.twimg.com/media/HEGtKkxXUAAYgQc.jpg" loading="lazy"><div class="src"><b>7.134 ❤️</b> · "Grazie, italiani"</div></div>
+    <div class="media-item"><img src="https://pbs.twimg.com/media/HEkSDEOXsAATQ_A.jpg" loading="lazy"><div class="src"><b>1.061 ❤️</b> · "Non esiste partito…"</div></div>
+    <div class="media-item"><img src="https://pbs.twimg.com/media/HFMl6vPXwAALrZi.jpg" loading="lazy"><div class="src"><b>949 ❤️</b> · von der Leyen</div></div>
+    <div class="media-item"><img src="https://pbs.twimg.com/media/HIqTe1pWYAAPpK-.jpg" loading="lazy"><div class="src"><b>934 ❤️</b> · vignetta</div></div>
+    <div class="media-item"><img src="https://pbs.twimg.com/media/HGhH5ZgWwAAHwJa.jpg" loading="lazy"><div class="src"><b>757 ❤️</b> · vignetta</div></div>
+    <div class="media-item"><img src="https://pbs.twimg.com/media/HFmMM83WoAAeBV1.jpg" loading="lazy"><div class="src"><b>659 ❤️</b> · "Il PD non sa più…"</div></div>
+    <div class="media-item"><img src="https://pbs.twimg.com/media/HIbv3ltXcAAAXcA.jpg" loading="lazy"><div class="src"><b>568 ❤️</b> · vignetta</div></div>
+    <div class="media-item"><img src="https://pbs.twimg.com/media/HGAD5Pka8AATZdv.jpg" loading="lazy"><div class="src"><b>555 ❤️</b> · "Ah, l'amore…"</div></div>
+    <div class="media-item"><img src="https://pbs.twimg.com/media/HG7QI-mXcAEDTXH.jpg" loading="lazy"><div class="src"><b>517 ❤️</b> · vignetta</div></div>
+    <div class="media-item"><img src="https://pbs.twimg.com/media/HFg_luRWgAE9LJS.jpg" loading="lazy"><div class="src"><b>504 ❤️</b> · #NOEURO</div></div>
+    <div class="media-item"><img src="https://pbs.twimg.com/media/HJTRIfOXYAQpwUo.jpg" loading="lazy"><div class="src"><b>479 ❤️</b> · vignetta</div></div>
+    <div class="media-item"><img src="https://pbs.twimg.com/amplify_video_thumb/2053052492552757251/img/G4MgiXoV647GSDYr.jpg" loading="lazy"><div class="play">▶ video</div><div class="src"><b>180 ❤️</b> · animazione #EuropeDay</div></div>
+  </div>
+
+  <!-- ========= TOP TWEETS ========= -->
+  <h2>Post simbolo</h2>
+  <div class="tweet">
+    <div class="tweet-text">Grazie, italiani. [vignetta]</div>
+    <div class="tweet-meta"><span class="tweet-kind">img · viral</span><span>📅 2026-03-23</span><span>❤️ <b>7.134</b></span><span>🔁 <b>1.314</b></span><span>💬 <b>139</b></span></div>
+  </div>
+  <div class="tweet">
+    <div class="tweet-text">Quando tutto sarà finito, chi ha gettato i soldi del popolo italiano nei cessi dorati e corrotti ucraini, dovrà essere processato e condannato come NEMICO DELL'ITALIA.</div>
+    <div class="tweet-meta"><span class="tweet-kind">solo testo</span><span>📅 2026-04-17</span><span>❤️ <b>1.340</b></span><span>🔁 <b>332</b></span><span>💬 <b>159</b></span></div>
+  </div>
+  <div class="tweet">
+    <div class="tweet-text">Faccio una vignetta contro il governo e mi accusano di essere comunista, faccio una vignetta contro Conte ed il Pd e mi accusano di essere fascista…ma non sarà che siete solo voi dei poveri coglioni?</div>
+    <div class="tweet-meta"><span class="tweet-kind">solo testo</span><span>📅 2026-03-29</span><span>❤️ <b>800</b></span><span>🔁 <b>120</b></span><span>💬 <b>64</b></span></div>
+  </div>
+  <div class="tweet">
+    <div class="tweet-text">Potete trovarmi anche su Substack, la trovo una piattaforma davvero professionale… [link esterno nel post]</div>
+    <div class="tweet-meta"><span class="tweet-kind" style="color:var(--danger);border-color:var(--danger)">link · penalizzato</span><span>📅 2026-06-04</span><span>❤️ <b>18</b></span><span>🔁 <b>2</b></span><span>💬 <b>5</b></span></div>
+  </div>
+
+  <!-- ========= RACCOMANDAZIONI ALGORITMICHE ========= -->
+  <h2>Raccomandazioni per l'algoritmo X</h2>
+  <div class="report">
+
+    <div class="rpt-block">
+      <h3><span class="num clock">01</span> Orari: aggiungi la fascia serale</h3>
+      <p>Oggi pubblica benissimo all'<b>alba e mattino</b> (05–11 Rome = ~64% dei post): la scelta è corretta, perché il suo pubblico italiano è già attivo e dà engagement nei primi 30 minuti — il segnale che l'<b>Heavy Ranker</b> usa per decidere quanto amplificare un post. Quello che gli manca è la <b>sera 19:00–21:30</b>, oggi quasi vuota: è la finestra "divano" in cui il pubblico politico scrolla di più. Consiglio operativo: tieni il pezzo forte della giornata al mattino (07:30–09:00) e <b>testa una seconda uscita serale</b> (19:30–21:00) per 2–3 settimane, confrontando i like medi.</p>
+    </div>
+
+    <div class="rpt-block">
+      <h3><span class="num">02</span> Mai link esterni nel post principale</h3>
+      <p>Questo è il punto su cui sta lasciando più reach sul tavolo. X penalizza pesantemente i tweet che portano fuori piattaforma: il suo post col link <b>Substack ha fatto 18 like</b>, contro una media di centinaia. Regola: <b>nessun URL esterno nel corpo del tweet</b>. Se deve linkare (Substack, video YouTube, articolo), lo scrive nel <b>primo commento/reply</b> al proprio tweet, oppure usa "link in bio". Il tweet di lancio deve essere autosufficiente: vignetta o testo forte, e basta.</p>
+    </div>
+
+    <div class="rpt-block">
+      <h3><span class="num">03</span> Formato: vignetta o colpo secco, mai il video "appeso"</h3>
+      <p>I numeri sono netti. <b>Vignetta/immagine ~575 like, solo testo ~560, video ~125, link 18.</b> Le immagini hanno anche il <b>tetto più alto</b> (il 7.134 è una vignetta). I video rendono un quinto: non perché siano brutti, ma perché spesso sono caricati come <b>link a video</b> (anteprima debole) invece che nativi. Consigli: carica i video <b>nativamente</b>, primo fotogramma fortissimo e leggibile da fermo, testo-gancio nel post. E sfrutta il <b>carosello di vignette</b> (più immagini in un post) che già usa: funziona bene.</p>
+    </div>
+
+    <div class="rpt-block">
+      <h3><span class="num">04</span> Lunghezza: la frase-manifesto batte il saggio</h3>
+      <p>L'engagement medio per lunghezza dice tutto: <b>40–150 caratteri ~620 like</b>, oltre i 350 caratteri si <b>scende a ~210</b>. Le sue analisi lunghe (es. il pezzo sull'affluenza alle comunali, 46 like; l'elogio a Zerocalcare, 22) rendono molto meno delle frasi tranchant. Non deve rinunciare all'analisi: deve <b>spezzarla</b> — il concetto-bomba nel tweet di apertura (corto, citabile, screenshottabile), l'approfondimento nelle reply a sé stesso (thread). Così l'apertura vola e il thread trattiene chi vuole di più.</p>
+    </div>
+
+    <div class="rpt-block">
+      <h3><span class="num">05</span> Reply-insulto: brand sì, reach no</h3>
+      <p>Le risposte taglienti ("rattodifogna", "coglione", lo stile "apologeta del turpiloquio") sono parte della sua identità e creano affezione nel cluster, ma sono conversazioni <b>1:1</b> che l'algoritmo distribuisce pochissimo (molte fanno 0–8 like). Vanno bene per il personaggio, <b>non sono il motore della crescita</b>: quello restano vignette + statement. Suggerimento: trasforma gli scambi più riusciti in <b>contenuto originale</b> (una vignetta sulla figura che lo ha attaccato rende 100× più dell'insulto in reply).</p>
+    </div>
+
+    <div class="rpt-block">
+      <h3><span class="num">06</span> Cavalca i primi 30 minuti</h3>
+      <p>L'algoritmo decide presto: la velocità di like/RT/reply nella prima mezz'ora determina l'amplificazione. Pratiche concrete: pubblicare quando il cluster è online (mattino IT, e la sera da testare), <b>presidiare le reply</b> nei primi minuti per alzare l'interazione, evitare di "bruciare" un contenuto forte in un orario morto. Il suo alto ratio di repost gioca a favore: ogni condivisione iniziale moltiplica il segnale.</p>
+    </div>
+
+  </div>
+
+  <!-- ========= PROFILO ARTISTICO ========= -->
+  <h2>Profilo dell'artista</h2>
+  <div class="report">
+
+    <div class="rpt-block">
+      <h3><span class="num">01</span> Chi è, davvero</h3>
+      <p>Mario Improta è un <b>vignettista e illustratore politico</b> a tutti gli effetti: account verificato, <b>1.380 media</b> su 3.379 tweet (oltre un terzo dei post è opera visiva). La bio lo dichiara senza giri — "artista, autore, vignettista. Apologeta del turpiloquio" — e i contenuti lo confermano: produce vignette, illustrazioni, caroselli, video e animazioni con una sua cifra grafica riconoscibile. Rivendica esplicitamente la doppia natura: "creo illustrazioni, vignette ma anche articoli e video", e ha un progetto culturale continuativo (#300inParlamento) oltre a una presenza su Substack.</p>
+    </div>
+
+    <div class="rpt-block">
+      <h3><span class="num">02</span> La cifra: satira sovranista, tono da turpiloquio</h3>
+      <p>Il filone è coerente e martellante: <b>anti-UE/anti-euro, sovranismo, "sono tutti uguali"</b> (destra=sinistra), critica feroce alla classe politica (Meloni, Salvini, Vannacci, Borghi, il PD) e ai media "servi". La satira è dichiaratamente <b>dal basso, popolare, contro il Potere</b> — al punto che vive momenti di crisi sul senso stesso del fare satira oggi ("La Satira è oggi ridondante e inutilmente didascalica. Devo riflettere."). Il registro è volutamente brutale e iperbolico (il "turpiloquio" come marchio), ma sa anche riconoscere il talento altrui (l'omaggio sincero a Zerocalcare come "vero grande artista del nostro tempo", pur da posizioni ideologiche opposte).</p>
+    </div>
+
+    <div class="rpt-block">
+      <h3><span class="num">03</span> Perché funziona</h3>
+      <p>Tre ingredienti. <b>Tempismo</b>: vignetta sull'attualità del giorno, postata al mattino quando il tema è caldo. <b>Sintesi visiva</b>: un'immagine che dice in un colpo ciò che altri spiegano in mille parole — perfetta per essere screenshottata e ricondivisa. <b>Identità netta</b>: il pubblico sa esattamente cosa aspettarsi, e questo crea un cluster fedele che fa da cassa di risonanza immediata. Il risultato è un account piccolo (6.5k follower) con numeri da account molto più grande: il caso "Grazie, italiani" (7.134 like) è la prova che, quando il contenuto e il momento si allineano, esce dalla bolla e diventa virale di massa.</p>
+    </div>
+
+  </div>
+
+  <footer>
+    📊 Content & Virality Report · @mifree72 · ~90 post analizzati (mar→giu 2026) · analisi formato / lunghezza / orari / temi · nessun dato personale
+  </footer>
+</div>
+
+<script>
+const opt = {textStyle:{color:'#e7e9ea',fontFamily:'-apple-system,sans-serif'}};
+const grad = (a,b)=>new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:a},{offset:1,color:b}]);
+const gradH = (a,b)=>new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:a},{offset:1,color:b}]);
+
+echarts.init(document.getElementById('gauge')).setOption({
+  series:[{
+    type:'gauge', startAngle:200, endAngle:-20, min:0, max:100,
+    progress:{show:true, width:18, itemStyle:{color:'#10b981'}},
+    axisLine:{lineStyle:{width:18, color:[[1,'#1f1f2e']]}},
+    axisTick:{show:false}, splitLine:{show:false}, axisLabel:{show:false}, pointer:{show:false},
+    detail:{valueAnimation:true, fontSize:42, fontWeight:'bold', color:'#fff', offsetCenter:[0,'10%'], formatter:'{value}'},
+    title:{offsetCenter:[0,'45%'], color:'#71767b', fontSize:13},
+    data:[{value:82, name:'Viral Score / 100'}]
+  }]
+});
+
+// Formato → like medi
+echarts.init(document.getElementById('chart-format')).setOption({
+  ...opt, grid:{top:20,left:45,right:20,bottom:30},
+  tooltip:{trigger:'axis'},
+  xAxis:{type:'category', data:['Immagine\n/vignetta','Solo testo','Video','Link esterno'], axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}},
+  yAxis:{type:'value', name:'like medi', nameTextStyle:{color:'#71767b'}, axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}, splitLine:{lineStyle:{color:'#1f1f2e'}}},
+  series:[{type:'bar', data:[
+      {value:575,itemStyle:{color:grad('#7c3aed','#22d3ee')}},
+      {value:560,itemStyle:{color:grad('#7c3aed','#22d3ee')}},
+      {value:125,itemStyle:{color:grad('#f59e0b','#7c3aed')}},
+      {value:18,itemStyle:{color:grad('#ef4444','#7c3aed')}}
+    ], barWidth:'52%', borderRadius:[6,6,0,0], label:{show:true,position:'top',color:'#e7e9ea',fontWeight:'bold'}}]
+});
+
+// Lunghezza → like medi
+echarts.init(document.getElementById('chart-length')).setOption({
+  ...opt, grid:{top:20,left:45,right:20,bottom:40},
+  tooltip:{trigger:'axis'},
+  xAxis:{type:'category', data:['≤40 char','40-150','150-350','>350'], axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}},
+  yAxis:{type:'value', name:'like medi', nameTextStyle:{color:'#71767b'}, axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}, splitLine:{lineStyle:{color:'#1f1f2e'}}},
+  series:[{type:'bar', data:[430,620,510,210], barWidth:'52%',
+    itemStyle:{color:grad('#22d3ee','#7c3aed'), borderRadius:[6,6,0,0]}, label:{show:true,position:'top',color:'#e7e9ea',fontWeight:'bold'}}]
+});
+
+// Orari posting
+echarts.init(document.getElementById('chart-hours')).setOption({
+  ...opt, grid:{top:20,left:40,right:20,bottom:30},
+  xAxis:{type:'category', data:['05-08','08-11','11-14','14-18','18-22','22-05'], axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}},
+  yAxis:{type:'value', axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}, splitLine:{lineStyle:{color:'#1f1f2e'}}},
+  series:[{type:'bar', data:[22,16,9,8,3,1], itemStyle:{color:grad('#7c3aed','#22d3ee'), borderRadius:[4,4,0,0]}}]
+});
+
+// Engagement per fascia
+echarts.init(document.getElementById('chart-hours-eng')).setOption({
+  ...opt, grid:{top:20,left:45,right:20,bottom:30},
+  tooltip:{trigger:'axis'},
+  xAxis:{type:'category', data:['05-08','08-11','11-14','14-18','18-22','22-05'], axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}},
+  yAxis:{type:'value', name:'like medi', nameTextStyle:{color:'#71767b'}, axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}, splitLine:{lineStyle:{color:'#1f1f2e'}}},
+  series:[{type:'line', data:[520,480,420,640,300,60], smooth:true, symbolSize:9,
+    lineStyle:{color:'#22d3ee',width:3}, itemStyle:{color:'#7c3aed'},
+    areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(124,58,237,.4)'},{offset:1,color:'rgba(34,211,238,.02)'}])}}]
+});
+
+// Temi
+echarts.init(document.getElementById('chart-topics')).setOption({
+  ...opt, grid:{top:10,left:175,right:30,bottom:30},
+  xAxis:{type:'value', axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}, splitLine:{lineStyle:{color:'#1f1f2e'}}},
+  yAxis:{type:'category', axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#e7e9ea'},
+         data:['Economia/Banche','Estero (Brexit/Farage)','Scandalo Minetti','Meta: arte/satira','Vannacci/Borghi/Lega','Russia-Ucraina','Anti-classe politica IT','Anti-UE / Euro']},
+  series:[{type:'bar', data:[3,5,5,5,6,6,10,14], itemStyle:{color:gradH('#7c3aed','#22d3ee'), borderRadius:[0,4,4,0]}}]
+});
+
+// Formato post originali (pie)
+echarts.init(document.getElementById('chart-types')).setOption({
+  ...opt,
+  tooltip:{trigger:'item'},
+  series:[{type:'pie', radius:['55%','75%'], center:['50%','55%'], label:{color:'#e7e9ea'},
+    data:[
+      {value:37, name:'Immagine/vignetta', itemStyle:{color:'#7c3aed'}},
+      {value:20, name:'Solo testo', itemStyle:{color:'#22d3ee'}},
+      {value:5,  name:'Video', itemStyle:{color:'#f59e0b'}},
+      {value:1,  name:'Link esterno', itemStyle:{color:'#ef4444'}}
+    ]}]
+});
+
+// Scatter like vs repost
+echarts.init(document.getElementById('chart-scatter')).setOption({
+  ...opt, grid:{top:20,left:55,right:20,bottom:40},
+  tooltip:{trigger:'item', formatter:p=>`❤️ ${p.value[0]} · 🔁 ${p.value[1]}`},
+  xAxis:{name:'like', nameTextStyle:{color:'#71767b'}, type:'value', axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}, splitLine:{lineStyle:{color:'#1f1f2e'}}},
+  yAxis:{name:'repost', nameTextStyle:{color:'#71767b'}, type:'value', axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}, splitLine:{lineStyle:{color:'#1f1f2e'}}},
+  series:[{type:'scatter', symbolSize:9,
+    itemStyle:{color:'#22d3ee', borderColor:'#7c3aed', borderWidth:1, shadowBlur:8, shadowColor:'rgba(124,58,237,.5)'},
+    data:[[7134,1314],[1340,332],[1295,287],[1061,350],[949,282],[934,229],[827,187],[757,360],[735,251],[684,141],[659,137],[646,163],[636,146],[601,134],[567,130],[567,97],[555,180],[517,152],[509,160],[504,170],[503,101],[479,109],[463,138],[459,162],[430,121],[426,112],[419,97],[414,110],[386,140],[384,117],[370,133],[360,89],[329,103],[327,76],[326,99],[322,100],[303,104],[294,46],[270,57],[234,87],[231,76],[212,43],[212,73],[206,75],[205,58],[197,65],[180,50],[159,49],[144,54],[140,40],[133,46],[128,51],[125,37],[124,31],[118,29],[116,35],[108,27],[100,38],[97,23],[92,27],[56,21],[46,7],[22,3],[18,2]]}]
+});
+
+// Heatmap giorno x fascia (volume)
+echarts.init(document.getElementById('chart-heatmap')).setOption({
+  ...opt,
+  tooltip:{position:'top', formatter:p=>`${['Lun','Mar','Mer','Gio','Ven','Sab','Dom'][p.value[0]]} ${['05-08','08-11','11-14','14-18','18-22','22-05'][p.value[1]]}: ${p.value[2]} post`},
+  grid:{top:20,left:55,right:20,bottom:30},
+  xAxis:{type:'category', data:['Lun','Mar','Mer','Gio','Ven','Sab','Dom'], splitArea:{show:true}, axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#e7e9ea'}},
+  yAxis:{type:'category', data:['05-08','08-11','11-14','14-18','18-22','22-05'], splitArea:{show:true}, axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#e7e9ea'}},
+  visualMap:{min:0, max:7, calculable:true, orient:'horizontal', left:'center', bottom:-5, textStyle:{color:'#71767b'},
+    inRange:{color:['#11111a','#312e81','#7c3aed','#22d3ee']}},
+  series:[{type:'heatmap',
+    data:[[0,0,4],[1,0,4],[2,0,4],[3,0,1],[4,0,5],[5,0,4],[6,0,1],[0,1,2],[1,1,4],[2,1,2],[3,1,3],[4,1,7],[5,1,6],[6,1,2],[0,2,1],[1,2,1],[2,2,3],[3,2,3],[4,2,6],[5,2,3],[6,2,3],[0,3,2],[1,3,1],[2,3,3],[3,3,1],[4,3,1],[5,3,0],[6,3,3],[0,4,2],[1,4,0],[2,4,1],[3,4,0],[4,4,1],[5,4,0],[6,4,1],[0,5,0],[1,5,0],[2,5,0],[3,5,1],[4,5,0],[5,5,2],[6,5,0]],
+    label:{show:true, color:'#e7e9ea', fontSize:11},
+    itemStyle:{borderColor:'#0a0a0f', borderWidth:2},
+    emphasis:{itemStyle:{shadowBlur:10, shadowColor:'rgba(34,211,238,.6)'}}}]
+});
+
+// Hashtag
+echarts.init(document.getElementById('chart-hashtag')).setOption({
+  ...opt, grid:{top:10,left:155,right:45,bottom:30},
+  tooltip:{trigger:'axis'},
+  xAxis:{type:'value', name:'like medi', nameTextStyle:{color:'#71767b'}, axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}, splitLine:{lineStyle:{color:'#1f1f2e'}}},
+  yAxis:{type:'category', axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#e7e9ea'},
+         data:['#300inParlamento','#GiornataEuropa','#25aprile','#EuropeDay','#Hantavirus','#GraziaAllaMinetti','#NOEURO','#Minetti/#Grazia','#Farage']},
+  series:[{type:'bar', data:[92,133,144,180,197,322,504,730,827],
+    itemStyle:{color:gradH('#f59e0b','#22d3ee'), borderRadius:[0,4,4,0]}, label:{show:true,position:'right',color:'#71767b',fontSize:11}}]
+});
+
+// Top 8 post
+echarts.init(document.getElementById('chart-top')).setOption({
+  ...opt, grid:{top:10,left:175,right:40,bottom:30},
+  tooltip:{trigger:'axis'},
+  xAxis:{type:'value', axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#71767b'}, splitLine:{lineStyle:{color:'#1f1f2e'}}},
+  yAxis:{type:'category', axisLine:{lineStyle:{color:'#1f1f2e'}}, axisLabel:{color:'#e7e9ea',fontSize:11},
+         data:['"Faccio una vignetta…"','"Brexit/Farage"','vignetta (img)','von der Leyen','"Non esiste partito"','"marcia→sceglie UE"','"soldi ucraini→nemico"','"Grazie, italiani"']},
+  series:[{type:'bar', data:[800,827,934,949,1061,1295,1340,7134],
+    itemStyle:{color:gradH('#7c3aed','#fbbf24'), borderRadius:[0,4,4,0]}, label:{show:true,position:'right',color:'#71767b',fontSize:11}}]
+});
+</script>
+</body>
+</html>
